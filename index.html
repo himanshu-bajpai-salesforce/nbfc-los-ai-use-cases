@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>NBFC Home Loan Underwriting</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --navy:#032d60; --navy2:#0b3d75; --blue:#0176d3; --blue-d:#014486;
+    --sky:#e8f2fc; --sky2:#d8e9fa; --bg:#eef2f7; --card:#fff; --ink:#181818;
+    --mut:#5c5c5c; --line:#d9dde3; --green:#2e844a; --green-bg:#e6f4ea;
+    --red:#ba0517; --red-bg:#fdecec; --amber:#8a5a00; --amber-bg:#fff4d6;
+    --teal:#0b7c86; --radius:10px;
+    --shadow:0 1px 3px rgba(3,45,96,.10),0 4px 14px rgba(3,45,96,.06);
+  }
+  html{scroll-behavior:smooth}
+  /* Desktop web format only (by request): fixed-width Salesforce Lightning layout, no mobile stacking */
+  body{margin:0;min-width:1280px;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer;min-height:38px}
+  a{color:var(--blue)}
+  .wrap{width:1240px;margin:0 auto;padding:0 14px 44px}
+
+  /* ---------- Salesforce-style global header ---------- */
+  .sfbar{min-width:1280px;background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff}
+  .sfbar-in{width:1240px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:nowrap}
+  .cloud{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;white-space:nowrap}
+  .cloud svg{flex:none}
+  .cloud small{display:block;font-weight:400;font-size:11px;opacity:.82;letter-spacing:.02em}
+  .sfnav{display:flex;gap:2px;flex-wrap:nowrap;flex:1}
+  .sfnav button{background:transparent;border:0;color:#dbe9f8;padding:8px 11px;border-radius:6px;font-size:14px}
+  .sfnav button.on{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+  .sfnav button:hover{background:rgba(255,255,255,.10)}
+  .sfsearch{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;
+    color:#fff;padding:7px 14px;font-size:13px;min-height:36px;display:flex;align-items:center;gap:7px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:#f2b705;color:#3a2c00;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  
+  .demo-banner{min-width:1280px;background:var(--amber-bg);border-bottom:1px solid #ecd28a;color:#5f4300;
+    font-size:13px;padding:8px 14px;text-align:center}
+  .demo-banner b{letter-spacing:.04em}
+
+  /* ---------- generic cards / chips / buttons ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;
+    padding:13px 16px;border-bottom:1px solid var(--line)}
+  .card-h h2,.card-h h3{margin:0;font-size:16px}
+  .card-h .sub{color:var(--mut);font-size:12.5px}
+  .card-b{padding:16px}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+    padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .chip.g{background:var(--green-bg);color:var(--green)}
+  .chip.r{background:var(--red-bg);color:var(--red)}
+  .chip.a{background:var(--amber-bg);color:var(--amber)}
+  .chip.b{background:var(--sky);color:var(--blue-d)}
+  .chip.n{background:#eef0f3;color:var(--mut)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .dot.g{background:var(--green)} .dot.r{background:var(--red)} .dot.a{background:#dd8a00}
+  .btn{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:7px;
+    padding:8px 15px;font-weight:600;font-size:14px}
+  .btn:hover{background:var(--sky)}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.primary:hover{background:var(--blue-d)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .mut{color:var(--mut)} .small{font-size:12.5px}
+  section{margin-top:16px}
+
+  /* ---------- queue / list view ---------- */
+  .queue-tools{display:flex;gap:8px;flex-wrap:nowrap;align-items:center}
+  .queue-tools input{border:1px solid var(--line);border-radius:7px;padding:8px 11px;min-height:38px;min-width:170px}
+  .fchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--mut)}
+  .fchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .qhead,.qrow{display:grid;grid-template-columns:1.5fr 1fr .9fr .9fr 1fr .8fr;gap:10px;align-items:center;padding:11px 16px}
+  .qhead{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid var(--line);font-weight:700}
+  .qrow{border-bottom:1px solid #eceef1;width:100%;text-align:left;background:#fff;border-left:4px solid transparent;border-top:0;border-right:0}
+  .qrow:last-child{border-bottom:0}
+  .qrow:hover{background:#f6faff}
+  .qrow.sel{background:var(--sky);border-left-color:var(--blue)}
+  .qname{font-weight:700}
+  .qname span{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+  
+
+  /* ---------- record header + path ---------- */
+  .rec-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:nowrap;padding:16px}
+  .rec-ico{width:48px;height:48px;border-radius:9px;background:var(--blue);color:#fff;flex:none;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+  .rec-title{flex:1;min-width:230px}
+  .rec-title .obj{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
+  .rec-title h1{margin:1px 0 4px;font-size:24px;line-height:1.2}
+  .rec-meta{color:var(--mut);font-size:13.5px;display:flex;gap:6px 16px;flex-wrap:wrap}
+  .rec-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .path{display:flex;gap:5px;flex-wrap:nowrap;padding:0 16px 16px}
+  .step{flex:1 1 120px;position:relative;text-align:center;font-size:13px;font-weight:600;
+    padding:9px 6px;background:#e8ebef;color:var(--mut);
+    clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%,13px 50%)}
+  .step:first-child{clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%)}
+  .step.done{background:var(--green);color:#fff}
+  .step.now{background:var(--blue);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+  .kpi .lab{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700}
+  .kpi .val{font-size:21px;font-weight:800;margin-top:2px}
+  .kpi .note{font-size:12px;color:var(--mut)}
+  
+  
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:2px;flex-wrap:nowrap;background:#fff;border:1px solid var(--line);
+    border-radius:var(--radius) var(--radius) 0 0;padding:6px 8px 0;box-shadow:var(--shadow)}
+  .tabs button{border:0;background:transparent;padding:10px 14px;font-size:14.5px;font-weight:600;color:var(--mut);
+    border-bottom:3px solid transparent;border-radius:6px 6px 0 0}
+  .tabs button.on{color:var(--blue-d);border-bottom-color:var(--blue)}
+  .tabs button:hover{background:var(--sky)}
+  .panel{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--radius) var(--radius);
+    box-shadow:var(--shadow);padding:18px 16px}
+  .panel[hidden]{display:none}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  
+  .inner{border:1px solid var(--line);border-radius:9px;padding:14px}
+  .inner h3{margin:0 0 10px;font-size:15px}
+  dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}
+  dl.kv dt{color:var(--mut)} dl.kv dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+  .ai-note{background:linear-gradient(120deg,#eef6ff,#f3efff);border:1px solid #c9dcf5;border-radius:9px;padding:14px}
+  .ai-note h3{margin:0 0 6px;font-size:15px;color:var(--navy)}
+  .ai-note p{margin:0}
+
+  /* bars */
+  .bar-row{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
+  .bar-track{height:12px;background:#e8ebef;border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:var(--blue)}
+  .bar-fill.g{background:var(--green)} .bar-fill.a{background:#dd8a00} .bar-fill.r{background:var(--red)}
+  .bar-row .amt{text-align:right;font-weight:700}
+  
+
+  /* timeline */
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid #eceef1}
+  .tl li:last-child{border-bottom:0}
+  .tl .tic{width:30px;height:30px;border-radius:50%;background:var(--sky);color:var(--blue-d);flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .tl .when{color:var(--mut);font-size:12px}
+
+  /* documents */
+  .doc{border:1px solid var(--line);border-radius:9px;margin-bottom:10px;overflow:hidden}
+  .doc-btn{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:0;padding:12px 14px;flex-wrap:wrap}
+  .doc-btn:hover{background:#f6faff}
+  .doc-ico{width:38px;height:38px;border-radius:8px;background:var(--sky);color:var(--blue-d);flex:none;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}
+  .doc-main{flex:1;min-width:180px}
+  .doc-main b{display:block}
+  .doc-main span{color:var(--mut);font-size:12.5px}
+  .conf{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
+  .conf .bar-track{width:74px;height:8px}
+  .doc-detail{border-top:1px dashed var(--line);background:#fafcfe;padding:12px 14px}
+  .doc-detail[hidden]{display:none}
+  .ocr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px;font-size:13.5px}
+  .ocr-grid div span{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+
+  /* bank chart */
+  .chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:8px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .col .pair{display:flex;align-items:flex-end;gap:3px;height:118px}
+  .col .b1,.col .b2{width:16px;border-radius:4px 4px 0 0}
+  .col .b1{background:var(--blue)} .col .b2{background:#9fd0c9}
+  .col .mlab{font-size:11.5px;color:var(--mut);font-weight:600}
+  .col .mval{font-size:11px;color:var(--mut);text-align:center;overflow-wrap:anywhere}
+  .legend{display:flex;gap:16px;font-size:12.5px;color:var(--mut);flex-wrap:wrap;margin-top:8px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block;vertical-align:-1px;margin-right:5px}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{border:1px solid var(--line);border-radius:9px;padding:12px}
+  .stat .lab{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700}
+  .stat .val{font-size:20px;font-weight:800;margin-top:2px}
+  .stat .note{font-size:12px;color:var(--mut)}
+  .gauge-wrap{text-align:center}
+  .gauge-num{font-size:34px;font-weight:800;line-height:1;margin-top:-52px}
+  .gauge-lab{color:var(--mut);font-size:12.5px;margin-bottom:8px}
+
+  /* policy table */
+  .rule{display:grid;grid-template-columns:1.4fr .8fr .8fr .7fr;gap:10px;align-items:center;
+    padding:11px 4px;border-bottom:1px solid #eceef1}
+  .rule.head{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700}
+  .rule .rname{font-weight:700}
+  .rule .rwhy{color:var(--mut);font-size:12.5px;font-weight:400;display:block}
+  
+  .dev{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #eceef1}
+  .dev:last-child{border-bottom:0}
+
+  /* credit memo */
+  .memo{background:#fffdf4;border:1px solid #e8dcb0;border-radius:9px;padding:16px}
+  .memo h3{margin:0 0 4px;font-size:16px}
+  .memo h4{margin:14px 0 5px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  .memo p,.memo li{font-size:14.5px}
+  .memo ul{margin:0;padding-left:19px}
+  .rec-box{border-radius:9px;padding:14px;margin-top:14px;border:1px solid}
+  .rec-box.g{background:var(--green-bg);border-color:#a9d8b8}
+  .rec-box.a{background:var(--amber-bg);border-color:#ecd28a}
+  .rec-box .rt{font-size:17px;font-weight:800}
+  .decide{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .decide .btn{flex:1 1 150px;padding:12px;font-size:15px}
+  .btn.approve{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.reject{background:#fff;border-color:var(--red);color:var(--red)}
+  .btn.query{background:#fff;border-color:#dd8a00;color:var(--amber)}
+  .confirm{margin-top:14px;border:1px solid var(--line);border-radius:9px;padding:14px;background:#fafcfe}
+  .confirm[hidden]{display:none}
+  .confirm textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:9px 11px;min-height:64px;margin:8px 0}
+  .decision-done{margin-top:14px;border-radius:9px;padding:14px;font-weight:600}
+  .decision-done[hidden]{display:none}
+  .decision-done.g{background:var(--green-bg);color:#14532d}
+  .decision-done.r{background:var(--red-bg);color:#7a0a15}
+  .decision-done.a{background:var(--amber-bg);color:#5f4300}
+
+  /* whatsapp */
+  .wa-wrap{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+  
+  .phone{border:1px solid #c9d2dc;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);max-width:380px;margin:0 auto;width:100%}
+  .wa-head{background:#075e54;color:#fff;padding:11px 14px;display:flex;gap:10px;align-items:center}
+  .wa-head .avatar{background:#25d366;color:#06351f}
+  .wa-head b{display:block;font-size:14.5px}
+  .wa-head span{font-size:12px;opacity:.85}
+  .wa-body{background:#e5ddd2;padding:14px 12px;display:flex;flex-direction:column;gap:8px;min-height:380px}
+  .bub{max-width:86%;padding:8px 11px;border-radius:9px;font-size:13.5px;box-shadow:0 1px 1px rgba(0,0,0,.13);overflow-wrap:anywhere}
+  .bub.bot{background:#fff;align-self:flex-start;border-top-left-radius:2px}
+  .bub.me{background:#dcf8c6;align-self:flex-end;border-top-right-radius:2px}
+  .bub .t{display:block;text-align:right;font-size:10.5px;color:#7a7a7a;margin-top:3px}
+  .bub .docline{background:rgba(0,0,0,.05);border-radius:6px;padding:6px 8px;margin-top:5px;font-size:12.5px}
+  .wa-actions{padding:11px 12px;background:#f0f0f0;display:flex;gap:8px;flex-wrap:wrap}
+  .wa-actions .btn{flex:1 1 130px;font-size:13px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--navy);color:#fff;padding:12px 18px;border-radius:9px;font-size:14px;font-weight:600;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:640px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .foot{color:var(--mut);font-size:12.5px;text-align:center;margin-top:22px;line-height:1.6}
+  .runbar{display:none;align-items:center;gap:10px;background:var(--sky);border:1px solid var(--sky2);
+    border-radius:9px;padding:10px 14px;margin:0 16px 14px;font-size:13.5px;font-weight:600;color:var(--blue-d)}
+  .runbar.show{display:flex}
+  .spin{width:17px;height:17px;border:3px solid var(--sky2);border-top-color:var(--blue);border-radius:50%;
+    animation:sp .7s linear infinite;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* AI use cases */
+  .uc-head{display:flex;justify-content:space-between;align-items:flex-end;margin:28px 0 12px}
+  .uc-head h2{margin:0;font-size:26px;color:var(--navy)}
+  .uc-head p{margin:4px 0 0;color:var(--mut)}
+  .uc-tabs{display:flex;gap:2px;flex-wrap:nowrap;background:var(--navy);border-radius:10px 10px 0 0;padding:8px 8px 0}
+  .uc-tabs button{flex:1;border:0;background:transparent;color:#cfe2f5;padding:10px 4px;font-size:13px;font-weight:700;border-radius:7px 7px 0 0;white-space:nowrap}
+  .uc-tabs button.on{background:#fff;color:var(--navy)}
+  .uc-tabs button:hover{background:rgba(255,255,255,.15);color:#fff}
+  .uc-tabs button.on:hover{background:#fff;color:var(--navy)}
+  .uc-panel{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;box-shadow:var(--shadow);padding:20px}
+  .uc-panel[hidden]{display:none}
+  .uc-title{font-size:21px;margin:0;color:var(--navy)}
+  .uc-problem{color:var(--mut);margin:5px 0 16px;font-size:15px}
+  .uc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .uc-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .opt{border:2px solid var(--line);border-radius:10px;padding:15px;background:#fff;text-align:left;width:100%}
+  .opt.sel{border-color:var(--green);background:var(--green-bg)}
+  .opt h4{margin:0 0 8px;font-size:15px}
+  .opt .big{font-size:24px;font-weight:800}
+  table.uc{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.uc th{text-align:left;color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:.05em;padding:8px;border-bottom:2px solid var(--line)}
+  table.uc td{padding:9px 8px;border-bottom:1px solid #eceef1;vertical-align:top}
+  .chain{display:flex;align-items:center;gap:0;padding:18px 6px;overflow:hidden}
+  .node{flex:1;text-align:center}
+  .node .box{border:2px solid var(--blue);background:var(--sky);border-radius:10px;padding:11px 6px;font-weight:700;font-size:13px}
+  .node.bad .box{border-color:var(--red);background:var(--red-bg)}
+  .node small{display:block;color:var(--mut);font-weight:400;margin-top:3px}
+  .link{width:34px;flex:none;text-align:center;color:var(--mut);font-weight:800}
+  .link.bad{color:var(--red)}
+  .transcript{max-height:340px;overflow:auto}
+  .turn{margin:0 0 10px;padding:10px 12px;border-radius:9px;background:#f4f7fb}
+  .turn.cust{background:#eef8f0}
+  .turn b{color:var(--navy)}
+  .actionbar{display:flex;gap:10px;margin-top:16px;align-items:center}
+  .result{margin-top:12px}
+  @media(prefers-reduced-motion:reduce){.spin{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="sfbar">
+  <div class="sfbar-in">
+    <div class="cloud">
+      <svg width="38" height="26" viewBox="0 0 48 32" aria-hidden="true"><path fill="#fff" d="M34.6 26.5H12.2a8.7 8.7 0 1 1 1.6-17.2A11.4 11.4 0 0 1 35.4 7a9.6 9.6 0 0 1-.8 19.5Z" opacity=".95"/></svg>
+      <span>Loan Origination<small>Salesforce Lightning · NBFC Home Loans</small></span>
+    </div>
+    <nav class="sfnav" aria-label="App navigation">
+      <button type="button">Home</button>
+      <button type="button" class="on">Loan Applications</button>
+      <button type="button">Credit Queue</button>
+      <button type="button">Documents</button>
+      <button type="button">Reports</button>
+      <button type="button" id="navUseCases">AI Use Cases</button>
+    </nav>
+    <span class="sfsearch">Search Salesforce…</span>
+    <span class="avatar" title="Credit Manager">CM</span>
+  </div>
+</header>
+<div class="demo-banner">Sample data for demonstration · AI prepares the file — the human credit manager decides</div>
+
+<div class="wrap">
+
+  <!-- ===== List view / credit queue ===== -->
+  <section class="card" aria-label="Credit queue">
+    <div class="card-h">
+      <div>
+        <h2>Home Loan Applications — Credit Queue</h2>
+        <span class="sub">List view · tap an application to open its record below</span>
+      </div>
+      <div class="queue-tools">
+        <input id="qSearch" type="search" placeholder="Search name or ID…" aria-label="Search applications">
+        <button class="fchip on" data-filter="all" type="button">All</button>
+        <button class="fchip" data-filter="ready" type="button">Ready for decision</button>
+        <button class="fchip" data-filter="flagged" type="button">Flagged</button>
+        <button class="fchip" data-filter="sla" type="button">SLA risk</button>
+      </div>
+    </div>
+    <div class="qhead"><span>Application</span><span>Loan amount</span><span>Stage</span><span>CIBIL</span><span>AI status</span><span>SLA</span></div>
+    <div id="queue"></div>
+  </section>
+
+  <!-- ===== Record header ===== -->
+  <section class="card" aria-label="Loan application record">
+    <div class="rec-head">
+      <div class="rec-ico" aria-hidden="true">HL</div>
+      <div class="rec-title">
+        <div class="obj">Home Loan Application · <span id="rId"></span></div>
+        <h1 id="rName"></h1>
+        <div class="rec-meta" id="rMeta"></div>
+      </div>
+      <div class="rec-actions">
+        <button class="btn" id="assignBtn" type="button">Assign to me</button>
+        <button class="btn primary" id="runBtn" type="button">Run AI checks</button>
+      </div>
+    </div>
+    <div class="runbar" id="runbar"><span class="spin"></span><span id="runText">Running checks…</span></div>
+    <div class="path" id="path" aria-label="Application stage path"></div>
+  </section>
+
+  <div class="kpis" id="kpis"></div>
+
+  <!-- ===== Tabs ===== -->
+  <section aria-label="Application detail">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="overview" class="on" aria-selected="true">Overview</button>
+      <button type="button" role="tab" data-tab="docs" aria-selected="false">Documents &amp; OCR</button>
+      <button type="button" role="tab" data-tab="bank" aria-selected="false">Bank &amp; Bureau</button>
+      <button type="button" role="tab" data-tab="policy" aria-selected="false">Policy &amp; Deviations</button>
+      <button type="button" role="tab" data-tab="memo" aria-selected="false">Credit Memo</button>
+      <button type="button" role="tab" data-tab="whatsapp" aria-selected="false">WhatsApp Chase</button>
+    </div>
+
+    <div class="panel" id="panel-overview" role="tabpanel"></div>
+    <div class="panel" id="panel-docs" role="tabpanel" hidden></div>
+    <div class="panel" id="panel-bank" role="tabpanel" hidden></div>
+    <div class="panel" id="panel-policy" role="tabpanel" hidden></div>
+    <div class="panel" id="panel-memo" role="tabpanel" hidden></div>
+    <div class="panel" id="panel-whatsapp" role="tabpanel" hidden></div>
+  </section>
+
+
+  <!-- ===== AI Use Cases ===== -->
+  <div class="uc-head" id="use-cases">
+    <div><h2>AI Use Cases — beyond basic underwriting</h2>
+    <p>Seven LOS ideas most lenders have not productised yet. Each tab is a worked example with fictional data.</p></div>
+    <span class="chip b">Salesforce Lightning · desktop web</span>
+  </div>
+  <div class="uc-tabs" role="tablist" aria-label="AI use cases">
+    <button type="button" data-uc="rescue" class="on">1 · Rejection Rescue</button>
+    <button type="button" data-uc="deviation">2 · Deviation Intel</button>
+    <button type="button" data-uc="title">3 · Title Chain</button>
+    <button type="button" data-uc="fraud">4 · Fraud Nexus</button>
+    <button type="button" data-uc="disbursal">5 · Disbursal Rescue</button>
+    <button type="button" data-uc="voice">6 · Voice PD</button>
+    <button type="button" data-uc="colending">7 · Co-lending Match</button>
+  </div>
+
+  <div class="uc-panel" id="uc-rescue">
+    <h3 class="uc-title">1. Rejection Rescue Engine</h3>
+    <p class="uc-problem"><b>Problem:</b> LOS says approve or reject. Nobody automatically finds the nearest approvable structure.</p>
+    <div class="ai-note" style="margin-bottom:16px"><h3>Example file · HL-2026-10521 · Kavita Rao, Hyderabad</h3>
+    <p>Requested <b>₹60.0 L</b> · EMI ₹54,780 · assessed income ₹96,000 · existing EMI ₹8,500 · <b style="color:var(--red)">FOIR 65.9% (policy ≤50%)</b> · LTV 78% · CIBIL 764. Instead of rejecting, AI simulated amount, tenure and co-applicant combinations against policy:</p></div>
+    <div class="uc-grid3" id="rescueOpts">
+      <button type="button" class="opt sel" data-opt="Option A — ₹43 L for 25 years, EMI ₹39,260, FOIR 49.7%"><h4>Option A · Lower amount</h4><div class="big">₹43.0 L</div><p>25 yrs · 8.90%<br>EMI <b>₹39,260</b><br>FOIR <b style="color:var(--green)">49.7% ✓</b> · LTV 56%<br><span class="mut small">Borrower brings ₹17 L extra / chooses smaller unit</span></p></button>
+      <button type="button" class="opt" data-opt="Option B — ₹52 L for 30 years, EMI ₹41,380, FOIR 51.9% with deviation"><h4>Option B · Longer tenure</h4><div class="big">₹52.0 L</div><p>30 yrs · 8.90%<br>EMI <b>₹41,380</b><br>FOIR <b style="color:var(--amber)">51.9% ⚑</b> · LTV 68%<br><span class="mut small">Needs small FOIR deviation; age at maturity 63</span></p></button>
+      <button type="button" class="opt" data-opt="Option C — ₹60 L with spouse as co-applicant, combined FOIR 42.1%"><h4>Option C · Spouse co-applicant ★</h4><div class="big">₹60.0 L</div><p>25 yrs · 8.90% · spouse income ₹54,000<br>EMI <b>₹54,780</b><br>Combined FOIR <b style="color:var(--green)">42.1% ✓</b> · LTV 78%<br><span class="mut small">Full amount, no deviation — AI recommended</span></p></button>
+    </div>
+    <div class="actionbar"><button class="btn primary" id="sendCounter" type="button">Send selected counter-offer on WhatsApp</button>
+    <span class="mut small">Credit manager selects; customer accepts / declines in chat; acceptance updates the Salesforce record.</span></div>
+    <div class="result" id="rescueResult"></div>
+  </div>
+
+  <div class="uc-panel" id="uc-deviation" hidden>
+    <h3 class="uc-title">2. Deviation Intelligence</h3>
+    <p class="uc-problem"><b>Problem:</b> Every NBFC approves deviations, but nobody learns systematically from how they performed.</p>
+    <div class="uc-grid">
+      <div class="inner"><h3>Deviation requested</h3><dl class="kv">
+        <dt>File</dt><dd>HL-2026-10491 · Priya Sharma</dd><dt>Deviation</dt><dd>FOIR 62% vs 50% policy</dd>
+        <dt>CIBIL / LTV</dt><dd>714 · 78%</dd><dt>Source</dt><dd>DSA — Sharma Associates</dd><dt>Requested by</dt><dd>A. Verma (Credit)</dd></dl>
+        <div class="ai-note" style="margin-top:14px"><h3>AI recommendation</h3><p>Approve with pricing <b>+25 bps</b> and 6-month EMI reserve proof. Similar deviations perform acceptably when LTV ≤80% and bureau has no 60+ DPD.</p></div></div>
+      <div class="inner"><h3>What history says</h3>
+        <table class="uc"><tr><th>Cohort</th><th>Cases</th><th>90+ DPD</th></tr>
+        <tr><td>FOIR 55–65% deviations approved</td><td>214</td><td><b>1.8%</b> vs 1.1% portfolio</td></tr>
+        <tr><td>Same, with +25 bps pricing</td><td>96</td><td>1.4%</td></tr>
+        <tr><td>DSA-sourced FOIR deviations</td><td>58</td><td style="color:var(--red)"><b>3.9%</b> — watchlist</td></tr>
+        <tr><td>A. Verma's past deviations</td><td>41</td><td>0.9% — better than average</td></tr></table>
+        <p class="small mut">Institutional memory inside the approval screen — not in a retired credit head's head.</p></div>
+    </div>
+    <div class="actionbar"><button class="btn approve" data-uc-action="Deviation approved with +25 bps pricing and EMI-reserve condition — logged to Deviation Intelligence." type="button">Approve deviation (+25 bps)</button>
+    <button class="btn query" data-uc-action="Deviation escalated to Credit Head with cohort evidence attached." type="button">Escalate to Credit Head</button></div>
+    <div class="result"></div>
+  </div>
+
+  <div class="uc-panel" id="uc-title" hidden>
+    <h3 class="uc-title">3. Property Title Chain Graph</h3>
+    <p class="uc-problem"><b>Problem:</b> Home loans die in legal, not credit. Title chains are still checked by eye across scanned deeds.</p>
+    <div class="inner"><h3>Ownership chain · Plot 42, Vijay Nagar, Indore · 30-year search</h3>
+      <div class="chain">
+        <div class="node"><div class="box">R. Patidar<small>Sale deed · 1994</small></div></div><div class="link">→</div>
+        <div class="node"><div class="box">S. Patidar<small>Inheritance · 2007</small></div></div><div class="link bad">✗</div>
+        <div class="node bad"><div class="box">M. Khan<small>Sale deed · 2013</small></div></div><div class="link">→</div>
+        <div class="node"><div class="box">V. Singh (seller)<small>Sale deed · 2019</small></div></div><div class="link">→</div>
+        <div class="node"><div class="box">Applicant<small>Agreement · 2026</small></div></div>
+      </div>
+      <table class="uc"><tr><th>Check</th><th>AI finding</th><th>Status</th></tr>
+      <tr><td>Chain continuity</td><td><b>Break 2007→2013:</b> no link deed from S. Patidar to M. Khan found in EC or mutation records</td><td><span class="chip r">Flagged</span></td></tr>
+      <tr><td>Name match</td><td>“Mohd. Khan” (deed) vs “Mohammad Khan” (PAN) — likely same person, affidavit needed</td><td><span class="chip a">Review</span></td></tr>
+      <tr><td>Encumbrance</td><td>EC 1994–2026: one closed mortgage (2015–2021), release deed on record</td><td><span class="chip g">Clear</span></td></tr>
+      <tr><td>RERA / tax</td><td>Not RERA-applicable (plot) · property tax paid to FY 2025-26 · mutation in seller's name</td><td><span class="chip g">Clear</span></td></tr></table></div>
+    <div class="actionbar"><button class="btn primary" data-uc-action="Legal query raised to panel lawyer with the flagged 2007-2013 chain break highlighted on the graph." type="button">Raise legal query with graph</button>
+    <button class="btn" data-uc-action="Seller asked on WhatsApp for the missing link deed / affidavit." type="button">Ask seller for link deed</button></div>
+    <div class="result"></div>
+  </div>
+
+  <div class="uc-panel" id="uc-fraud" hidden>
+    <h3 class="uc-title">4. DSA / Valuer / Branch Fraud Nexus</h3>
+    <p class="uc-problem"><b>Problem:</b> Fraud is rarely one applicant — it is a DSA + valuer + branch combination. Single-file checks never see it.</p>
+    <div class="uc-grid">
+      <div class="inner"><h3>Connections detected across 1,240 live applications</h3>
+      <table class="uc"><tr><th>Signal</th><th>Evidence</th><th>Risk</th></tr>
+      <tr><td>Same phone</td><td>+91 98••••2104 on 7 applications, 4 different names</td><td><span class="chip r">High</span></td></tr>
+      <tr><td>Valuer concentration</td><td>Valuer V-118: 31 valuations in pincode 452010, avg +14% vs market</td><td><span class="chip r">High</span></td></tr>
+      <tr><td>Employer cluster</td><td>“Shree Enterprises” on 40 files; salary credits from one account</td><td><span class="chip a">Medium</span></td></tr>
+      <tr><td>Fee account</td><td>Processing fees for 12 files paid from one UPI ID</td><td><span class="chip a">Medium</span></td></tr></table></div>
+      <div class="inner"><h3>Nexus risk score</h3>
+        <div class="stat-grid"><div class="stat"><div class="lab">Cluster score</div><div class="val" style="color:var(--red)">86 / 100</div><div class="note">DSA D-204 + Valuer V-118 + Indore branch</div></div>
+        <div class="stat"><div class="lab">Exposure at risk</div><div class="val">₹3.9 Cr</div><div class="note">23 sanctioned / in-process files</div></div></div>
+        <p class="small" style="margin-top:12px">Graph detection runs across the whole LOS before sanction — phones, accounts, valuers, employers, devices and pincodes as nodes; shared attributes as edges.</p></div>
+    </div>
+    <div class="actionbar"><button class="btn reject" data-uc-action="Cluster frozen: 23 files put on hold, DSA D-204 and valuer V-118 suspended pending fraud-team review." type="button">Freeze cluster &amp; refer to fraud team</button>
+    <button class="btn" data-uc-action="Watchlist added; files continue with enhanced verification." type="button">Watchlist only</button></div>
+    <div class="result"></div>
+  </div>
+
+  <div class="uc-panel" id="uc-disbursal" hidden>
+    <h3 class="uc-title">5. Sanction-to-Disbursal Rescue</h3>
+    <p class="uc-problem"><b>Problem:</b> Everyone automates till sanction; then files rot for weeks on conditions precedent. Disbursal conversion is where money leaks silently.</p>
+    <div class="uc-grid">
+      <div class="inner"><h3>Conditions precedent · HL-2026-10482 · sanctioned 12 days ago</h3>
+      <table class="uc"><tr><th>CP</th><th>Owner</th><th>Status</th></tr>
+      <tr><td>Builder NOC</td><td>Builder</td><td><span class="chip a">Chased ×3</span></td></tr>
+      <tr><td>Own-contribution proof</td><td>Customer</td><td><span class="chip g">Received</span></td></tr>
+      <tr><td>Property insurance</td><td>Customer</td><td><span class="chip r">Pending 9 days</span></td></tr>
+      <tr><td>e-Mandate / NACH</td><td>Customer bank</td><td><span class="chip g">Active</span></td></tr>
+      <tr><td>Registration slot</td><td>Registrar</td><td><span class="chip a">Booked · 28 Dec</span></td></tr></table></div>
+      <div class="inner"><h3>Rescue agent</h3>
+        <div class="stat-grid"><div class="stat"><div class="lab">Disbursal probability</div><div class="val" style="color:var(--amber)">64%</div><div class="note">Falling 3% per idle day</div></div>
+        <div class="stat"><div class="lab">Ageing</div><div class="val">12 days</div><div class="note">Branch median: 7 days</div></div></div>
+        <p class="small" style="margin-top:12px">Agent chases customer, builder and registrar on WhatsApp, tracks each CP, and predicts which sanctioned files will never disburse — so RMs intervene before the customer walks to another lender.</p></div>
+    </div>
+    <div class="actionbar"><button class="btn primary" data-uc-action="Rescue chase sent: insurance link to customer, NOC escalation to builder, registration reminder set for 27 Dec." type="button">Run rescue chase now</button>
+    <button class="btn" data-uc-action="RM call task created with CP summary and disbursal-risk reason." type="button">Create RM call task</button></div>
+    <div class="result"></div>
+  </div>
+
+  <div class="uc-panel" id="uc-voice" hidden>
+    <h3 class="uc-title">6. Vernacular Voice PD Agent</h3>
+    <p class="uc-problem"><b>Problem:</b> Personal-discussion calls are inconsistent and unauditable. AI voice PD in Hindi / regional language, with consent and recording, fixes both.</p>
+    <div class="uc-grid">
+      <div class="inner"><h3>Hindi PD transcript (excerpt) · Priya Sharma · consent recorded ✓</h3>
+        <div class="transcript">
+        <p class="turn"><b>AI:</b> Namaste Priya ji, main aapke home loan ke liye kuch sawaal poochungi. Yeh call record hogi — kya aapki sahmati hai?</p>
+        <p class="turn cust"><b>Priya:</b> Haan, theek hai. Boutique 5 saal se chal raha hai, Vaishali Nagar mein.</p>
+        <p class="turn"><b>AI:</b> Mahine ki aamdani lagbhag kitni rehti hai? Aur koi aur loan chal raha hai kya?</p>
+        <p class="turn cust"><b>Priya:</b> Season mein 1.2–1.4 lakh, off-season mein 70–80 hazaar. Ek chhota business loan hai, 18 hazaar ki EMI.</p>
+        <p class="turn"><b>AI:</b> Cash deposits jo statement mein dikhe — woh kahan se aaye?</p>
+        <p class="turn cust"><b>Priya:</b> Diwali season ki cash sales hain, bill book mein sab likha hai.</p></div></div>
+      <div class="inner"><h3>Risk signals written to Salesforce</h3><dl class="kv">
+        <dt>Business stability</dt><dd>5 yrs · same location ✓</dd>
+        <dt>Income pattern</dt><dd>Seasonal ₹70k–₹1.4L ⚑</dd>
+        <dt>Other obligations</dt><dd>Business loan EMI ₹18,200 ✓ matches bureau</dd>
+        <dt>Cash deposits</dt><dd>Explained: festival sales · bill book offered</dd>
+        <dt>Consistency</dt><dd>Matches ITR / GST within tolerance</dd>
+        <dt>Recording</dt><dd>Stored on record · consent at 0:04</dd></dl>
+        <div class="ai-note" style="margin-top:14px"><h3>AI note</h3><p>Seasonal income supports using the lower assessed figure. No undisclosed loans detected.</p></div></div>
+    </div>
+    <div class="actionbar"><button class="btn primary" data-uc-action="PD accepted: transcript, recording and risk signals attached to the Salesforce record." type="button">Accept PD &amp; attach to record</button>
+    <button class="btn query" data-uc-action="Human PD scheduled — AI transcript shared with the credit officer." type="button">Escalate to human PD</button></div>
+    <div class="result"></div>
+  </div>
+
+  <div class="uc-panel" id="uc-colending" hidden>
+    <h3 class="uc-title">7. Co-lending Match at Origination</h3>
+    <p class="uc-problem"><b>Problem:</b> Loans are structured for the NBFC's book, then sold down. Almost nobody designs origination for the co-lending partner from day one.</p>
+    <div class="inner"><h3>Partner eligibility · HL-2026-10477 · ₹95 L · CIBIL 801 · LTV 70% · salaried, Bengaluru</h3>
+    <table class="uc"><tr><th>Partner</th><th>Policy fit</th><th>Share</th><th>Blended rate</th><th>Verdict</th></tr>
+    <tr><td>Bank Partner A</td><td>Ticket ≤₹1 Cr ✓ · CIBIL ≥750 ✓ · salaried ✓</td><td>80 : 20</td><td><b>8.55%</b></td><td><span class="chip g">Best match</span></td></tr>
+    <tr><td>Bank Partner B</td><td>LTV cap 65% ✗ (file at 70%)</td><td>75 : 25</td><td>8.70%</td><td><span class="chip a">Needs ₹6.8 L lower loan</span></td></tr>
+    <tr><td>Portfolio buyer C</td><td>Seasoning 6 months required</td><td>Direct assignment</td><td>—</td><td><span class="chip n">Later</span></td></tr></table>
+    <p class="small" style="margin-top:12px"><b>Structuring recommendation:</b> originate under Partner A's policy at 80:20 — customer gets 8.55% instead of 8.70%, NBFC frees 80% capital on day one, first-loss cover stays within FLDG limits.</p></div>
+    <div class="actionbar"><button class="btn primary" data-uc-action="File structured for Bank Partner A (80:20) — partner policy checklist added to the record." type="button">Structure for Partner A</button>
+    <button class="btn" data-uc-action="Kept on NBFC book; co-lending match re-run at disbursal." type="button">Keep on own book</button></div>
+    <div class="result"></div>
+  </div>
+
+  <p class="foot">
+    How this maps to Salesforce: Application, Document, Bureau, Income Assessment, Deviation and Credit Memo as custom objects ·
+    Flows move stages and fire SLA alerts · the AI layer (OCR, bank-statement parsing, policy engine) writes results back through APIs ·
+    every automated check leaves an audit trail, and no file is auto-rejected without human review.
+  </p>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= sample data ================= */
+var STAGES = ["Lead","Documents","Bureau","Income","Property","Credit Decision"];
+var APPS = [
+ { id:"HL-2026-10482", name:"Rohan Mehta", age:34, city:"Pune", pin:"411045",
+   occ:"Salaried", employer:"IT services · Category A employer", exp:"6 yrs with current employer",
+   loan:6800000, property:8800000, propType:"3 BHK apartment, Baner", tenure:25, rate:8.85,
+   gross:162500, assessed:148320, existing:9800, cibil:782, stage:5,
+   sla:"3h 12m left", slaState:"g", status:"ready", statusLabel:"Ready for decision",
+   avgBal:214600, bounces:0, unusual:"1 credit of ₹85,000 (annual bonus) — explained & matched to payslip",
+   accounts:6, enquiries:2, dpd:"Nil in 24 months", util:"18%",
+   docs:["p","p","p","p","p","p","p","p","f"],
+   note:"Salary credits match payslips for all 6 months. One bonus credit explained. Legal report on the property is awaited — can be a pre-disbursement condition.",
+   owner:"Unassigned · Credit Queue" },
+ { id:"HL-2026-10477", name:"Sneha Kulkarni", age:31, city:"Bengaluru", pin:"560103",
+   occ:"Salaried", employer:"Pharma · Category A employer", exp:"4 yrs with current employer",
+   loan:9500000, property:13500000, propType:"3 BHK apartment, Bellandur", tenure:25, rate:8.70,
+   gross:256000, assessed:235400, existing:15000, cibil:801, stage:5,
+   sla:"7h 05m left", slaState:"g", status:"ready", statusLabel:"Ready for decision",
+   avgBal:388900, bounces:0, unusual:"None detected",
+   accounts:5, enquiries:1, dpd:"Nil in 24 months", util:"11%",
+   docs:["p","p","p","p","p","p","p","p","p"],
+   note:"Clean file. All documents verified, bureau strong, FOIR comfortably inside policy.",
+   owner:"Unassigned · Credit Queue" },
+ { id:"HL-2026-10491", name:"Priya Sharma", age:38, city:"Jaipur", pin:"302021",
+   occ:"Self-employed", employer:"Boutique owner · 5 yrs in business", exp:"GST-registered since 2021",
+   loan:4500000, property:5800000, propType:"2 BHK apartment, Vaishali Nagar", tenure:20, rate:9.40,
+   gross:112000, assessed:96400, existing:18200, cibil:714, stage:3,
+   sla:"Breached by 6h", slaState:"r", status:"flagged", statusLabel:"Flagged — FOIR breach",
+   avgBal:64200, bounces:1, unusual:"Cash deposits of ₹1.9L over 6 months — source not yet documented",
+   accounts:7, enquiries:4, dpd:"1 instance of 30 DPD, 14 months ago", util:"46%",
+   docs:["p","p","p","f","p","p","p","f","f"],
+   note:"Assessed income from 2-yr ITR average is lower than declared. FOIR breaches policy and cash deposits need sourcing before this can go to credit.",
+   owner:"Assigned · A. Verma (Credit)" },
+ { id:"HL-2026-10503", name:"Amit Verma", age:29, city:"Lucknow", pin:"226010",
+   occ:"Salaried", employer:"Retail chain · Category B employer", exp:"2.5 yrs with current employer",
+   loan:3200000, property:4400000, propType:"2 BHK apartment, Gomti Nagar", tenure:20, rate:9.10,
+   gross:86000, assessed:78500, existing:6500, cibil:748, stage:1,
+   sla:"1h 04m left", slaState:"a", status:"sla", statusLabel:"Documents pending",
+   avgBal:41800, bounces:0, unusual:"Bank statement not yet received — analysis pending",
+   accounts:3, enquiries:2, dpd:"Nil in 24 months", util:"27%",
+   docs:["p","p","p","m","m","p","m","m","m"],
+   note:"WhatsApp chase in progress: bank statement, Form 16 and property papers still awaited from the applicant.",
+   owner:"Assigned · R. Khan (Ops)" },
+ { id:"HL-2026-10465", name:"Vikram Singh", age:45, city:"Indore", pin:"452010",
+   occ:"Salaried", employer:"Logistics · Category B employer", exp:"3 yrs with current employer",
+   loan:5400000, property:6600000, propType:"Independent house, Vijay Nagar", tenure:20, rate:9.25,
+   gross:129000, assessed:118000, existing:21000, cibil:668, stage:2,
+   sla:"Breached by 1d 2h", slaState:"r", status:"flagged", statusLabel:"Flagged — bureau & LTV",
+   avgBal:28900, bounces:3, unusual:"3 cheque/NACH bounces in 6 months; salary delayed twice",
+   accounts:9, enquiries:6, dpd:"60 DPD on a personal loan, 8 months ago", util:"71%",
+   docs:["p","p","p","p","f","p","p","p","f"],
+   note:"Bureau score below policy floor, LTV above cap and repeated bounces. AI recommends a query, not an auto-reject — credit manager to decide.",
+   owner:"Assigned · A. Verma (Credit)" }
+];
+var DOC_DEFS = [
+ {name:"PAN card", src:"WhatsApp upload", ico:"PAN"},
+ {name:"Aadhaar card", src:"WhatsApp upload", ico:"UID"},
+ {name:"Income proof (3 months)", src:"WhatsApp upload", ico:"INC"},
+ {name:"Form 16 / ITR (2 years)", src:"DigiLocker pull", ico:"ITR"},
+ {name:"Bank statement (6 months)", src:"Account Aggregator", ico:"BNK"},
+ {name:"Address proof", src:"WhatsApp upload", ico:"ADR"},
+ {name:"Property papers (sale deed / allotment)", src:"Branch scan", ico:"PRP"},
+ {name:"Valuation report", src:"Vendor portal", ico:"VAL"},
+ {name:"Legal / title report", src:"Vendor portal", ico:"LEG"}
+];
+var cur = APPS[0], decision = null, assigned = false, filter = "all", waExtra = [];
+
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id)}
+function inr(n){return "₹" + Math.round(n).toLocaleString("en-IN")}
+function lakh(n){ return n>=10000000 ? "₹"+(n/10000000).toFixed(2)+" Cr" : "₹"+(n/100000).toFixed(1)+" L" }
+function emi(a){ var r=a.rate/1200, n=a.tenure*12; return a.loan*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1) }
+function foir(a){ return (emi(a)+a.existing)/a.assessed*100 }
+function ltv(a){ return a.loan/a.property*100 }
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var toastT;
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("show")},3200); }
+function chipFor(state,label){ return '<span class="chip '+state+'">'+label+'</span>' }
+
+/* ================= queue ================= */
+function renderQueue(){
+  var q = $("qSearch").value.trim().toLowerCase();
+  var rows = APPS.filter(function(a){
+    if(filter==="ready" && a.status!=="ready") return false;
+    if(filter==="flagged" && a.status!=="flagged") return false;
+    if(filter==="sla" && a.slaState==="g") return false;
+    if(q && (a.name+" "+a.id).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  }).map(function(a){
+    var sc = a.status==="ready"?"g":(a.status==="flagged"?"r":"a");
+    return '<button type="button" class="qrow'+(a===cur?" sel":"")+'" data-id="'+a.id+'">'
+      +'<span class="qname">'+esc(a.name)+'<span>'+a.id+' · '+esc(a.city)+' · '+esc(a.occ)+'</span></span>'
+      +'<span>'+lakh(a.loan)+'<span class="mut small" style="display:block">EMI '+inr(emi(a))+'/mo</span></span>'
+      +'<span class="hide-m">'+STAGES[a.stage]+'</span>'
+      +'<span class="hide-m"><b>'+a.cibil+'</b></span>'
+      +'<span class="hide-m">'+chipFor(sc,a.statusLabel)+'</span>'
+      +'<span class="qsla"><span class="dot '+a.slaState+'" style="display:inline-block;vertical-align:middle;margin-right:5px"></span>'+a.sla+'</span>'
+      +'</button>';
+  }).join("");
+  $("queue").innerHTML = rows || '<p class="mut" style="padding:16px;margin:0">No applications match this filter.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll(".qrow"),function(r){
+    r.addEventListener("click",function(){
+      cur = APPS.filter(function(a){return a.id===r.getAttribute("data-id")})[0];
+      decision=null; assigned=false; waExtra=[]; renderAll();
+      toast("Opened "+cur.id+" — "+cur.name);
+      document.querySelector(".rec-head").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+}
+
+/* ================= header / path / kpis ================= */
+function renderHead(){
+  $("rId").textContent = cur.id;
+  $("rName").textContent = cur.name;
+  $("rMeta").innerHTML =
+    "<span>"+esc(cur.occ)+" · Age "+cur.age+" · "+esc(cur.city)+" "+cur.pin+"</span>"
+    +"<span>"+esc(cur.propType)+"</span>"
+    +"<span>"+(assigned?"Assigned · You (Credit Manager)":esc(cur.owner))+"</span>"
+    +(decision?chipFor(decision.cls,decision.label):chipFor(cur.status==="ready"?"g":cur.status==="flagged"?"r":"a",cur.statusLabel));
+  $("path").innerHTML = STAGES.map(function(s,i){
+    var cls = decision && decision.type==="approve" ? "done"
+      : i<cur.stage ? "done" : i===cur.stage ? "now" : "";
+    var tick = cls==="done" ? "✓ " : "";
+    return '<div class="step '+cls+'">'+tick+s+"</div>";
+  }).join("");
+  var f=foir(cur), l=ltv(cur);
+  var kpis=[
+    ["Loan amount", lakh(cur.loan), cur.tenure+" yrs · "+cur.rate.toFixed(2)+"% p.a."],
+    ["Proposed EMI", inr(emi(cur)), "per month"],
+    ["Assessed income", inr(cur.assessed), "per month, AI-verified"],
+    ["FOIR", f.toFixed(1)+"%", f<=50?"Within 50% policy":"Above 50% policy"],
+    ["LTV", l.toFixed(1)+"%", "Property "+lakh(cur.property)],
+    ["CIBIL score", cur.cibil, cur.cibil>=750?"Excellent":cur.cibil>=700?"Good":"Below policy floor"]
+  ];
+  $("kpis").innerHTML = kpis.map(function(k){
+    return '<div class="kpi"><div class="lab">'+k[0]+'</div><div class="val">'+k[1]+'</div><div class="note">'+k[2]+"</div></div>";
+  }).join("");
+}
+
+/* ================= overview ================= */
+function renderOverview(){
+  var f=foir(cur);
+  var incBars=[
+    ["Declared gross income",cur.gross,"",100],
+    ["Net salary / credits seen",cur.assessed,"g",cur.assessed/cur.gross*100],
+    ["Existing EMIs",cur.existing,"a",Math.max(4,cur.existing/cur.gross*100)],
+    ["Proposed home-loan EMI",emi(cur),"",emi(cur)/cur.gross*100]
+  ].map(function(b){
+    return '<div class="bar-row"><span>'+b[0]+'</span><div class="bar-track"><div class="bar-fill '+b[2]+'" style="width:'+Math.min(100,b[3])+'%"></div></div><span class="amt">'+inr(b[1])+"</span></div>";
+  }).join("");
+  var tl=[
+    ["AI","Credit memo auto-drafted and file marked "+(cur.stage===5?"ready for decision":"in progress"),"Today · just now"],
+    ["AI","Policy engine ran 8 rules · FOIR "+f.toFixed(1)+"%, LTV "+ltv(cur).toFixed(1)+"%","Today · 9:41 AM"],
+    ["AI","Bank statement parsed — "+(cur.bounces===0?"no bounces":cur.bounces+" bounce(s) flagged"),"Today · 9:38 AM"],
+    ["BU","Bureau pulled with applicant consent · CIBIL "+cur.cibil,"Yesterday · 6:12 PM"],
+    ["WA","Documents collected over WhatsApp and OCR-verified","Yesterday · 4:03 PM"],
+    ["LD","Lead created from branch walk-in and assigned to credit queue","Yesterday · 11:20 AM"]
+  ].map(function(t){
+    return '<li><span class="tic">'+t[0]+'</span><div><div>'+t[1]+'</div><div class="when">'+t[2]+"</div></div></li>";
+  }).join("");
+  $("panel-overview").innerHTML =
+    '<div class="ai-note" style="margin-bottom:16px"><h3>AI file summary</h3><p>'+esc(cur.note)+"</p></div>"
+    +'<div class="grid2">'
+    +'<div class="inner"><h3>Applicant &amp; loan</h3><dl class="kv">'
+    +"<dt>Applicant</dt><dd>"+esc(cur.name)+", "+cur.age+"</dd>"
+    +"<dt>Employment</dt><dd>"+esc(cur.employer)+"</dd>"
+    +"<dt>Stability</dt><dd>"+esc(cur.exp)+"</dd>"
+    +"<dt>Loan requested</dt><dd>"+inr(cur.loan)+"</dd>"
+    +"<dt>Tenure / rate</dt><dd>"+cur.tenure+" years · "+cur.rate.toFixed(2)+"%</dd>"
+    +"<dt>Age at maturity</dt><dd>"+(cur.age+cur.tenure)+" years</dd>"
+    +"</dl></div>"
+    +'<div class="inner"><h3>Property</h3><dl class="kv">'
+    +"<dt>Property</dt><dd>"+esc(cur.propType)+"</dd>"
+    +"<dt>Pincode</dt><dd>"+cur.pin+" · serviceable</dd>"
+    +"<dt>Agreement value</dt><dd>"+inr(cur.property)+"</dd>"
+    +"<dt>Own contribution</dt><dd>"+inr(cur.property-cur.loan)+"</dd>"
+    +"<dt>LTV</dt><dd>"+ltv(cur).toFixed(1)+"%</dd>"
+    +"<dt>Valuation</dt><dd>"+(cur.docs[7]==="p"?"Received · matches value":cur.docs[7]==="f"?"Received · 6% below agreement value":"Awaited")+"</dd>"
+    +"</dl></div></div>"
+    +'<div class="grid2" style="margin-top:16px">'
+    +'<div class="inner"><h3>Income assessment (monthly)</h3>'+incBars
+    +'<p class="small mut" style="margin:10px 0 0">FOIR = (existing EMIs + proposed EMI) ÷ assessed income = <b>'+f.toFixed(1)+'%</b>. '
+    +(cur.occ==="Salaried"?"Payslip net pay cross-checked against salary credits in the bank statement."
+                         :"Assessed from 2-year ITR average, GST turnover and bank credits; mismatches flagged for review.")+"</p></div>"
+    +'<div class="inner"><h3>Activity timeline</h3><ul class="tl" id="timeline">'+tl+"</ul></div>"
+    +"</div>";
+}
+
+/* ================= documents ================= */
+function ocrFields(a,i){
+  var sets=[
+    [["Name on card",a.name],["PAN","ABCDE••••F"],["DOB match","Yes — matches Aadhaar"],["Name match across docs","Exact"]],
+    [["Name",a.name],["Address pincode",a.pin],["Masked number","XXXX XXXX 4821"],["Photo match","Verified"]],
+    [["Employer / business",a.employer.split("·")[0].trim()],["Gross monthly",inr(a.gross)],["Net monthly",inr(a.assessed)],["Months verified","3 of 3"]],
+    [["Assessment years","2024-25, 2025-26"],["Declared income (avg)",inr(a.gross*12)],["TDS / tax paid","Matched to 26AS"],["Variance vs payslips","Within 4%"]],
+    [["Salary / business credits",inr(a.assessed)+" avg / month"],["Average balance",inr(a.avgBal)],["Bounces",String(a.bounces)],["Existing EMIs seen",inr(a.existing)+"/month"]],
+    [["Address",a.city+" "+a.pin],["Document type","Utility bill"],["Age of document","Under 3 months"],["Matches Aadhaar","Yes"]],
+    [["Property",a.propType],["Agreement value",inr(a.property)],["Seller / builder","Verified in papers"],["Stamp duty","Paid"]],
+    [["Valuer","Panel valuer · "+a.city],["Market value",inr(a.property)],["Distress value",inr(a.property*0.85)],["Report age","9 days"]],
+    [["Title chain","30 years searched"],["Encumbrance","Nil found"],["Status",a.docs[8]==="p"?"Clear title opinion received":"Opinion awaited from panel lawyer"]]
+  ];
+  return sets[i];
+}
+function renderDocs(){
+  var counts={p:0,f:0,m:0}; cur.docs.forEach(function(d){counts[d]++});
+  var head='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">'
+    +'<div><b style="font-size:16px">Document checklist</b><div class="mut small">OCR extracts fields and cross-checks names, amounts and dates across documents. Tap a document to see extracted fields.</div></div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">'
+    +chipFor("g",counts.p+" verified")+chipFor("a",counts.f+" flagged")+chipFor("r",counts.m+" missing")+"</div></div>";
+  var rows=DOC_DEFS.map(function(d,i){
+    var st=cur.docs[i];
+    var chip= st==="p"?chipFor("g","✓ Verified"):st==="f"?chipFor("a","⚑ Flagged"):chipFor("r","Missing");
+    var conf= st==="p"?96-(i%4):st==="f"?71:0;
+    var fields=ocrFields(cur,i).map(function(f){
+      return "<div><span>"+f[0]+"</span><b>"+esc(f[1])+"</b></div>";
+    }).join("");
+    var flagNote = st==="f" ? '<p class="small" style="margin:10px 0 0;color:var(--amber)"><b>Why flagged:</b> '
+      +(i===8?"Panel lawyer's title opinion is still awaited — vendor auto-chased twice; can be a pre-disbursement condition."
+        :i===4?"Statement shows items needing explanation — see Bank &amp; Bureau tab."
+        :i===7?"Valuation is below agreement value — LTV recomputed on the lower figure."
+        :"Extracted values differ from other documents — routed to ops for confirmation.")+"</p>"
+      : st==="m" ? '<p class="small" style="margin:10px 0 0;color:var(--red)"><b>Missing:</b> applicant nudged on WhatsApp — see WhatsApp Chase tab.</p>' : "";
+    return '<div class="doc"><button type="button" class="doc-btn" data-doc="'+i+'" aria-expanded="false">'
+      +'<span class="doc-ico">'+d.ico+'</span>'
+      +'<span class="doc-main"><b>'+d.name+'</b><span>Source: '+d.src+(st==="m"?"":" · received & OCR-read")+"</span></span>"
+      +(st==="m"?"":'<span class="conf">OCR '+conf+'%<span class="bar-track"><span class="bar-fill '+(conf>85?"g":"a")+'" style="display:block;width:'+conf+'%"></span></span></span>')
+      +chip+"</button>"
+      +'<div class="doc-detail" id="doc-'+i+'" hidden><div class="ocr-grid">'+fields+"</div>"+flagNote+"</div></div>";
+  }).join("");
+  $("panel-docs").innerHTML=head+rows;
+  Array.prototype.forEach.call(document.querySelectorAll(".doc-btn"),function(b){
+    b.addEventListener("click",function(){
+      var d=$("doc-"+b.getAttribute("data-doc"));
+      d.hidden=!d.hidden; b.setAttribute("aria-expanded",String(!d.hidden));
+    });
+  });
+}
+
+/* ================= bank & bureau ================= */
+function renderBank(){
+  var months=["Jul","Aug","Sep","Oct","Nov","Dec"];
+  var fac=[0.97,1.0,0.99,1.03,1.0,1.01], bfac=[0.82,0.9,0.86,1.05,0.97,1.0];
+  var maxV=cur.assessed*1.15;
+  var cols=months.map(function(m,i){
+    var sal=cur.assessed*fac[i], bal=cur.avgBal*bfac[i];
+    return '<div class="col"><div class="mval">₹'+(sal/100000).toFixed(2)+'L</div><div class="pair">'
+      +'<div class="b1" style="height:'+Math.max(8,sal/maxV*118)+'px"></div>'
+      +'<div class="b2" style="height:'+Math.max(8,bal/(cur.avgBal*1.3)*118)+'px"></div></div>'
+      +'<div class="mlab">'+m+"</div></div>";
+  }).join("");
+  var pct=Math.max(0,Math.min(1,(cur.cibil-300)/600));
+  var arc=251.3, filled=(arc*pct).toFixed(1);
+  var gcol=cur.cibil>=750?"#2e844a":cur.cibil>=700?"#dd8a00":"#ba0517";
+  $("panel-bank").innerHTML =
+    '<div class="grid2">'
+    +'<div class="inner"><h3>Bank statement analysis · 6 months</h3>'
+    +'<div class="chart">'+cols+"</div>"
+    +'<div class="legend"><span><span class="sw" style="background:var(--blue)"></span>'+(cur.occ==="Salaried"?"Salary credit":"Business credits")+'</span>'
+    +'<span><span class="sw" style="background:#9fd0c9"></span>Average balance</span></div>'
+    +'<div class="stat-grid" style="margin-top:14px">'
+    +'<div class="stat"><div class="lab">Avg monthly credit</div><div class="val">'+inr(cur.assessed)+'</div><div class="note">Matches income proof</div></div>'
+    +'<div class="stat"><div class="lab">Average balance</div><div class="val">'+inr(cur.avgBal)+'</div><div class="note">'+(cur.avgBal>100000?"Healthy buffer":"Thin buffer — noted")+"</div></div>"
+    +'<div class="stat"><div class="lab">Existing EMIs</div><div class="val">'+inr(cur.existing)+'</div><div class="note">per month, from statement</div></div>'
+    +'<div class="stat"><div class="lab">Cheque / NACH bounces</div><div class="val" style="color:'+(cur.bounces?"var(--red)":"var(--green)")+'">'+cur.bounces+'</div><div class="note">in 6 months</div></div>'
+    +"</div>"
+    +'<p class="small" style="margin:12px 0 0"><b>Unusual items:</b> '+esc(cur.unusual)+"</p></div>"
+    +'<div class="inner gauge-wrap"><h3 style="text-align:left">Bureau summary (CIBIL)</h3>'
+    +'<svg width="210" height="118" viewBox="0 0 200 112" role="img" aria-label="CIBIL score '+cur.cibil+'">'
+    +'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e8ebef" stroke-width="16" stroke-linecap="round"/>'
+    +'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="'+gcol+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+filled+" "+arc+'"/></svg>'
+    +'<div class="gauge-num">'+cur.cibil+'</div><div class="gauge-lab">'
+    +(cur.cibil>=750?"Excellent — above 750":cur.cibil>=700?"Good — policy floor is 700":"Below the 700 policy floor")+"</div>"
+    +'<dl class="kv" style="text-align:left">'
+    +"<dt>Active accounts</dt><dd>"+cur.accounts+"</dd>"
+    +"<dt>Enquiries (6 months)</dt><dd>"+cur.enquiries+"</dd>"
+    +"<dt>Days past due</dt><dd>"+esc(cur.dpd)+"</dd>"
+    +"<dt>Card utilisation</dt><dd>"+cur.util+"</dd>"
+    +"<dt>Consent</dt><dd>Captured · audit-logged</dd>"
+    +"</dl></div></div>";
+}
+
+/* ================= policy ================= */
+function rules(a){
+  var f=foir(a), l=ltv(a);
+  return [
+    ["FOIR within limit","≤ 50%",f.toFixed(1)+"%",f<=50,
+      f<=50?"Obligations leave enough surplus income":"Obligations too high for assessed income"],
+    ["Loan-to-value","≤ 80%",l.toFixed(1)+"%",l<=80,
+      l<=80?"Borrower contribution is adequate":"Loan exceeds 80% of property value"],
+    ["Bureau score floor","≥ 700",String(a.cibil),a.cibil>=700,
+      a.cibil>=700?"Repayment history acceptable":"Score below policy floor"],
+    ["Minimum assessed income","≥ ₹35,000/mo",inr(a.assessed),a.assessed>=35000,"Income supports the ticket size"],
+    ["Age at loan maturity","≤ 65 years",(a.age+a.tenure)+" years",a.age+a.tenure<=65,"Loan closes before retirement age cap"],
+    ["Pincode serviceability","Serviceable",a.pin+" · "+a.city,true,"Branch + panel valuer/lawyer available"],
+    ["Employment / business stability","≥ 2 years",a.exp,true,"Stability norm met"],
+    ["Bounces in 6 months","0 preferred",String(a.bounces),a.bounces===0,
+      a.bounces===0?"Clean banking conduct":"Bounce(s) need explanation & deviation approval"]
+  ];
+}
+function renderPolicy(){
+  var rs=rules(cur), fails=rs.filter(function(r){return !r[3]});
+  var rows=rs.map(function(r){
+    return '<div class="rule"><span class="rname">'+r[0]+'<span class="rwhy">'+r[4]+'</span></span>'
+      +'<span class="rth">Policy: '+r[1]+'</span><span class="ract">Actual: <b>'+r[2]+"</b></span>"
+      +"<span>"+(r[3]?chipFor("g","✓ Pass"):chipFor("r","✗ Fail"))+"</span></div>";
+  }).join("");
+  var devs = fails.map(function(r){
+    return {t:r[0]+" — policy "+r[1]+", actual "+r[2],
+            d:"Needs deviation approval from Credit Head (Level 2 authority) or a lower loan amount / longer tenure to cure."};
+  });
+  if(cur.docs[8]==="f") devs.push({t:"Legal / title report awaited",
+    d:"Sanction can proceed; disbursement blocked until clear title opinion is received (pre-disbursement condition)."});
+  if(cur.docs[7]==="f") devs.push({t:"Valuation below agreement value",
+    d:"LTV recomputed on valuation figure; borrower to bring the shortfall as extra own contribution."});
+  if(!devs.length) devs.push({t:"No deviations",d:"File is fully within policy — no deviation approval needed."});
+  $("panel-policy").innerHTML =
+    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">'
+    +'<div><b style="font-size:16px">Policy rule engine</b><div class="mut small">Every rule shows pass/fail with the reason — no black box. Results are written back to Salesforce with a full audit trail.</div></div>'
+    +chipFor(fails.length?"r":"g",(rs.length-fails.length)+" of "+rs.length+" rules passed")+"</div>"
+    +'<div class="rule head"><span>Rule</span><span>Policy</span><span>Actual</span><span>Result</span></div>'
+    +rows
+    +'<h3 style="margin:20px 0 4px;font-size:16px">Deviations &amp; authority</h3>'
+    +devs.map(function(d){
+      return '<div class="dev"><span class="dot '+(d.t==="No deviations"?"g":"a")+'" style="margin-top:7px"></span><div><b>'+esc(d.t)+'</b><div class="mut small">'+esc(d.d)+"</div></div></div>";
+    }).join("");
+}
+
+/* ================= credit memo ================= */
+function recommendation(a){
+  var fails=rules(a).filter(function(r){return !r[3]}).length;
+  if(a.stage<5) return {cls:"a",title:"Not ready for decision yet",
+    body:"File is at the "+STAGES[a.stage]+" stage. AI will draft the final recommendation once documents, bureau, income and property checks complete."};
+  if(fails===0) return {cls:"g",title:"AI recommendation: Approve with conditions",
+    body:"All policy rules pass. Suggested conditions: "+(a.docs[8]==="f"?"clear legal/title opinion before disbursement, ":"")
+      +"own-contribution proof, and standard insurance assignment. Final sanction rests with the credit manager."};
+  return {cls:"a",title:"AI recommendation: Query before decision",
+    body:fails+" policy rule(s) fail. AI does not auto-reject — the credit manager may query, seek deviation approval, or decline with reasons recorded."};
+}
+function renderMemo(){
+  var rec=recommendation(cur), f=foir(cur), l=ltv(cur);
+  var strengths=[], concerns=[];
+  if(cur.cibil>=750) strengths.push("Strong bureau score of "+cur.cibil+" with "+cur.dpd.toLowerCase());
+  if(f<=50) strengths.push("FOIR of "+f.toFixed(1)+"% is within the 50% policy limit");
+  if(l<=80) strengths.push("LTV of "+l.toFixed(1)+"% with "+inr(cur.property-cur.loan)+" own contribution");
+  if(cur.bounces===0) strengths.push("No cheque/NACH bounces in 6 months; average balance "+inr(cur.avgBal));
+  strengths.push(cur.exp+" — "+cur.employer.toLowerCase());
+  if(f>50) concerns.push("FOIR of "+f.toFixed(1)+"% breaches the 50% policy limit");
+  if(l>80) concerns.push("LTV of "+l.toFixed(1)+"% exceeds the 80% cap");
+  if(cur.cibil<700) concerns.push("CIBIL "+cur.cibil+" is below the 700 policy floor");
+  if(cur.bounces>0) concerns.push(cur.bounces+" bounce(s) in the last 6 months");
+  if(cur.docs[8]==="f") concerns.push("Legal/title opinion awaited");
+  if(cur.stage<5) concerns.push("File still at "+STAGES[cur.stage]+" stage — checks incomplete");
+  if(!concerns.length) concerns.push("None material");
+  $("panel-memo").innerHTML =
+    '<div class="memo"><h3>Credit memo — auto-drafted by AI</h3>'
+    +'<div class="mut small">'+cur.id+" · "+esc(cur.name)+" · drafted from verified documents, bureau and policy engine · credit manager to review &amp; sign off</div>"
+    +"<h4>Proposal</h4><p>Home loan of <b>"+inr(cur.loan)+"</b> for "+esc(cur.propType.toLowerCase())+" ("+esc(cur.city)+" "+cur.pin+"), "
+    +"property value "+inr(cur.property)+", tenure "+cur.tenure+" years at "+cur.rate.toFixed(2)+"%, EMI "+inr(emi(cur))+"/month. "
+    +"Applicant is "+cur.age+", "+cur.occ.toLowerCase()+" ("+esc(cur.employer)+"), assessed income "+inr(cur.assessed)+"/month.</p>"
+    +"<h4>Strengths</h4><ul>"+strengths.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ul>"
+    +"<h4>Concerns</h4><ul>"+concerns.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ul>"
+    +'<div class="rec-box '+rec.cls+'"><div class="rt">'+rec.title+'</div><p style="margin:6px 0 0">'+rec.body+"</p></div>"
+    +"</div>"
+    +(decision
+      ? '<div class="decision-done '+decision.cls+'">'+decision.doneText
+        +' <button class="btn" id="resetDecision" type="button" style="margin-left:8px">Reset decision</button></div>'
+      : '<p class="mut small" style="margin:14px 0 0">AI prepares, human decides. Your decision, remark and timestamp are written to the Salesforce record and audit trail.</p>'
+        +'<div class="decide">'
+        +'<button class="btn approve" data-dec="approve" type="button">Approve</button>'
+        +'<button class="btn query" data-dec="query" type="button">Raise query</button>'
+        +'<button class="btn reject" data-dec="reject" type="button">Reject</button></div>'
+        +'<div class="confirm" id="confirmBox" hidden></div>');
+  Array.prototype.forEach.call(document.querySelectorAll("[data-dec]"),function(b){
+    b.addEventListener("click",function(){ openConfirm(b.getAttribute("data-dec")); });
+  });
+  var rs=$("resetDecision");
+  if(rs) rs.addEventListener("click",function(){ decision=null; renderAll(); toast("Decision reset"); });
+}
+function openConfirm(type){
+  var meta={
+    approve:{label:"Approve",cls:"g",remark:"Approved as recommended. Conditions: legal/title opinion before disbursement; own-contribution proof; insurance assignment.",
+      done:"✓ Approved by Credit Manager (you) · sanction letter queued in Salesforce · applicant notified on WhatsApp."},
+    query:{label:"Raise query",cls:"a",remark:"Please explain the flagged items and share supporting documents before sanction.",
+      done:"⚑ Query raised by Credit Manager (you) · file sent back to ops with your remark · applicant nudged on WhatsApp."},
+    reject:{label:"Reject",cls:"r",remark:"Declined after credit review. Reasons recorded for the applicant communication as per fair-lending policy.",
+      done:"✗ Rejected by Credit Manager (you) · reasons recorded on the record · decline letter queued with reason codes."}
+  }[type];
+  var box=$("confirmBox");
+  box.hidden=false;
+  box.innerHTML="<b>Confirm: "+meta.label+" "+cur.id+"?</b>"
+    +'<div class="mut small">In Salesforce this writes the decision, your remark and an audit entry.</div>'
+    +'<textarea id="decRemark" aria-label="Decision remark">'+meta.remark+"</textarea>"
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button class="btn primary" id="decConfirm" type="button">Confirm '+meta.label.toLowerCase()+"</button>"
+    +'<button class="btn" id="decCancel" type="button">Cancel</button></div>';
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  $("decCancel").addEventListener("click",function(){ box.hidden=true; });
+  $("decConfirm").addEventListener("click",function(){
+    decision={type:type,cls:meta.cls,
+      label:type==="approve"?"Approved":type==="query"?"Query raised":"Rejected",
+      doneText:meta.done+" Remark: “"+$("decRemark").value.trim()+"”"};
+    renderAll(); switchTab("memo");
+    toast(decision.label+" — recorded on "+cur.id);
+  });
+}
+
+/* ================= whatsapp ================= */
+function renderWhatsApp(){
+  var missing=DOC_DEFS.filter(function(d,i){return cur.docs[i]==="m"}).map(function(d){return d.name});
+  var flagged=DOC_DEFS.filter(function(d,i){return cur.docs[i]==="f"}).map(function(d){return d.name});
+  var first=cur.name.split(" ")[0];
+  var msgs=[
+    ["bot","Namaste "+first+" ji. Your home loan application <b>"+cur.id+"</b> is created. I will help you complete documents here on WhatsApp — no branch visit needed.","11:22 AM"],
+    ["bot","Please share these to start:<div class='docline'>1. PAN card<br>2. Aadhaar card<br>3. Last 3 months' income proof<br>4. 6 months' bank statement</div>","11:22 AM"],
+    ["me","Sending now PAN.jpg, Aadhaar.jpg","11:31 AM"],
+    ["bot","✓ PAN and Aadhaar received and verified. Name matches on both.","11:31 AM"]
+  ];
+  if(missing.length){
+    msgs.push(["bot","Still pending from your side:<div class='docline'>"+missing.map(function(m,i){return (i+1)+". "+esc(m)}).join("<br>")
+      +"</div>Tap the secure upload link or just attach photos here — clear, full-page photos work best.","9:05 AM"]);
+    msgs.push(["me","Bank statement PDF is password protected. What should I do?","9:14 AM"]);
+    msgs.push(["bot","No problem — share the PDF here and the password separately, or use the Account Aggregator link I sent; it pulls the statement directly from your bank with your consent.","9:14 AM"]);
+  } else {
+    msgs.push(["me","All documents sent. What happens next?","4:02 PM"]);
+    msgs.push(["bot","✓ All documents received and verified. Your file is now with our credit team — most decisions come within 4 working hours. I will message you here the moment there is an update.","4:03 PM"]);
+  }
+  if(flagged.length && !missing.length)
+    msgs.push(["bot","One item is with our legal vendor ("+esc(flagged[0].toLowerCase())+") — nothing needed from you for that.","4:04 PM"]);
+  waExtra.forEach(function(m){msgs.push(m)});
+  var bubbles=msgs.map(function(m){
+    return '<div class="bub '+m[0]+'">'+m[1]+'<span class="t">'+m[2]+"</span></div>";
+  }).join("");
+  $("panel-whatsapp").innerHTML =
+    '<div class="wa-wrap"><div class="phone">'
+    +'<div class="wa-head"><span class="avatar">'+cur.name.split(" ").map(function(w){return w[0]}).join("")+'</span>'
+    +"<div><b>"+esc(cur.name)+'</b><span>WhatsApp · document chase bot</span></div></div>'
+    +'<div class="wa-body" id="waBody">'+bubbles+"</div>"
+    +'<div class="wa-actions"><button class="btn" id="waRemind" type="button">Send reminder</button>'
+    +'<button class="btn" id="waLink" type="button">Resend upload link</button></div></div>'
+    +'<div><h3 style="margin:2px 0 8px;font-size:16px">How the chase works</h3>'
+    +'<ul style="margin:0;padding-left:19px;line-height:1.75">'
+    +"<li>First message uses an approved WhatsApp template; applicant has opted in.</li>"
+    +"<li>Every upload is OCR-read instantly — blurry or wrong documents get an immediate, polite re-request instead of a call 3 days later.</li>"
+    +"<li>Name/amount mismatches across documents are flagged to ops, not bounced back blindly to the applicant.</li>"
+    +"<li>Reminders follow an SLA ladder (4h → 24h → call task for the RM) and every message is logged on the Salesforce record.</li>"
+    +"<li>Bank statements can come via Account Aggregator with consent — no password PDFs.</li></ul>"
+    +'<div class="ai-note" style="margin-top:14px"><h3>Why NBFCs pay for this</h3><p>Document chasing is where home-loan files lose 2–3 days. '
+    +"Automating it takes a file from <b>4 days to sanction-ready in about 4 hours</b> with the same credit team — that turnaround is the product, not the chatbot.</p></div>"
+    +"</div></div>";
+  $("waRemind").addEventListener("click",function(){
+    waExtra.push(["bot","Gentle reminder, "+first+" ji — your file is almost complete. "
+      +(missing.length?"We just need: "+missing.join(", ")+".":"Our credit team is reviewing it now.")
+      +" Reply here if you need any help.","Now"]);
+    renderWhatsApp(); toast("Reminder sent on WhatsApp");
+  });
+  $("waLink").addEventListener("click",function(){
+    waExtra.push(["bot","Here is your secure upload link (valid 48 hours): upload.example.in/"+cur.id.toLowerCase(),"Now"]);
+    renderWhatsApp(); toast("Upload link resent");
+  });
+}
+
+/* ================= tabs / wiring ================= */
+function switchTab(name){
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){
+    var on=b.getAttribute("data-tab")===name;
+    b.classList.toggle("on",on); b.setAttribute("aria-selected",String(on));
+  });
+  ["overview","docs","bank","policy","memo","whatsapp"].forEach(function(t){
+    $("panel-"+t).hidden = t!==name;
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){
+  b.addEventListener("click",function(){ switchTab(b.getAttribute("data-tab")); });
+});
+Array.prototype.forEach.call(document.querySelectorAll(".fchip"),function(b){
+  b.addEventListener("click",function(){
+    filter=b.getAttribute("data-filter");
+    Array.prototype.forEach.call(document.querySelectorAll(".fchip"),function(x){x.classList.toggle("on",x===b)});
+    renderQueue();
+  });
+});
+$("qSearch").addEventListener("input",renderQueue);
+$("assignBtn").addEventListener("click",function(){
+  assigned=true; renderHead(); toast(cur.id+" assigned to you");
+});
+$("runBtn").addEventListener("click",function(){
+  var steps=["Reading documents with OCR…","Parsing bank statement…","Checking bureau & policy rules…","Drafting credit memo…"];
+  var bar=$("runbar"), txt=$("runText"), btn=$("runBtn"), i=0;
+  bar.classList.add("show"); btn.disabled=true; txt.textContent=steps[0];
+  var iv=setInterval(function(){
+    i++;
+    if(i<steps.length){ txt.textContent=steps[i]; return; }
+    clearInterval(iv); bar.classList.remove("show"); btn.disabled=false;
+    renderAll(); toast("AI checks complete for "+cur.id+" — memo refreshed");
+  },650);
+});
+Array.prototype.forEach.call(document.querySelectorAll(".sfnav button"),function(b){
+  b.addEventListener("click",function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".sfnav button"),function(x){x.classList.toggle("on",x===b)});
+    if(b.id==="navUseCases"){ document.getElementById("use-cases").scrollIntoView({behavior:"smooth"}); }
+    else if(b.textContent!=="Loan Applications") toast(b.textContent);
+  });
+});
+
+function renderAll(){
+  renderQueue(); renderHead(); renderOverview(); renderDocs();
+  renderBank(); renderPolicy(); renderMemo(); renderWhatsApp();
+}
+renderAll();
+
+/* ===== AI use cases tabs ===== */
+(function(){
+  var tabs=document.querySelectorAll(".uc-tabs button");
+  Array.prototype.forEach.call(tabs,function(b){
+    b.addEventListener("click",function(){
+      Array.prototype.forEach.call(tabs,function(x){x.classList.toggle("on",x===b)});
+      ["rescue","deviation","title","fraud","disbursal","voice","colending"].forEach(function(t){
+        document.getElementById("uc-"+t).hidden = t!==b.getAttribute("data-uc");
+      });
+    });
+  });
+  var selected=null;
+  Array.prototype.forEach.call(document.querySelectorAll("#rescueOpts .opt"),function(o){
+    if(o.classList.contains("sel")) selected=o.getAttribute("data-opt");
+    o.addEventListener("click",function(){
+      Array.prototype.forEach.call(document.querySelectorAll("#rescueOpts .opt"),function(x){x.classList.toggle("sel",x===o)});
+      selected=o.getAttribute("data-opt");
+    });
+  });
+  document.getElementById("sendCounter").addEventListener("click",function(){
+    document.getElementById("rescueResult").innerHTML='<div class="decision-done g" style="display:block">✓ Counter-offer sent on WhatsApp: '+selected+'. Customer can accept in chat — acceptance updates HL-2026-10521 in Salesforce and re-runs policy checks.</div>';
+    toast("Counter-offer sent");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-uc-action]"),function(b){
+    b.addEventListener("click",function(){
+      var panel=b.closest(".uc-panel"), r=panel.querySelector(".result");
+      if(r) r.innerHTML='<div class="decision-done a" style="display:block">'+b.getAttribute("data-uc-action")+'</div>';
+      toast("Recorded on Salesforce record");
+    });
+  });
+})();
+</script>
+</body>
+</html>
